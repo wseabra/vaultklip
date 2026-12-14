@@ -66,7 +66,7 @@ final class FloatingPanelController: NSObject, NSWindowDelegate {
                 self?.hide(restorePreviousApp: false)
                 NSApp.deactivate()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-                    PasteSimulator.requestAccessibilityPermission()
+                    PasteSimulator.resetAndRequestAccessibilityPermission()
                 }
             }
         )

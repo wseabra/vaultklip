@@ -13,10 +13,45 @@ enum PasteSimulator {
         return AXIsProcessTrusted()
     }
 
-    static func requestAccessibilityPermission() {
+    private static let pendingPromptKey = "vaultklip.pendingAccessibilityPrompt"
+
+    static func promptAccessibilityDirectly() {
         _ = isAccessibilityTrusted(prompt: true)
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
             NSWorkspace.shared.open(url)
+        }
+    }
+
+    static func consumePendingAccessibilityPromptIfNeeded() {
+        guard UserDefaults.standard.bool(forKey: pendingPromptKey) else { return }
+        UserDefaults.standard.set(false, forKey: pendingPromptKey)
+        if !isAccessibilityTrusted(prompt: false) {
+            promptAccessibilityDirectly()
+        }
+    }
+
+    static func resetAndRequestAccessibilityPermission() {
+        guard !isAccessibilityTrusted(prompt: false) else { return }
+        UserDefaults.standard.set(true, forKey: pendingPromptKey)
+
+        let bundleID = Bundle.main.bundleIdentifier ?? "com.waldomiro.vaultklip"
+        let appPath = Bundle.main.bundleURL.path
+
+        // Reset stale ad-hoc cdhash row in TCC; if tccd terminates VaultKlip, reopen it automatically
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: "/bin/sh")
+        proc.arguments = [
+            "-c",
+            "(/usr/bin/tccutil reset Accessibility \"$1\" >/dev/null 2>&1; sleep 0.35; /usr/bin/open \"$2\" >/dev/null 2>&1) &",
+            "sh",
+            bundleID,
+            appPath
+        ]
+        try? proc.run()
+
+        // Fallback if tccd did not terminate the running process (e.g. first-time grant)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.65) {
+            consumePendingAccessibilityPromptIfNeeded()
         }
     }
 

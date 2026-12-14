@@ -42,7 +42,7 @@ A fast, native macOS clipboard manager with **AES-GCM secret protection**, **App
    ```bash
    xattr -cr /Applications/VaultKlip.app
    ```
-4. Launch **VaultKlip** and grant **Accessibility** permission when prompted to enable direct auto-paste (`⌘V` simulation).
+4. Launch **VaultKlip** and grant **Accessibility** permission when prompted to enable direct auto-paste (`⌘V` simulation). Clicking **Grant Access** automatically resets any stale ad-hoc Accessibility signature after app updates (or run `tccutil reset Accessibility com.waldomiro.vaultklip`).
 
 ## Build from Source
 

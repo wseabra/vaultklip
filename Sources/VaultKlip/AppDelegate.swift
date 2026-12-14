@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var panelController: FloatingPanelController!
     private var menuBarController: MenuBarController!
     private var settingsController: SettingsWindowController!
+    private var accessibilityTimer: Timer?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -55,11 +56,43 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         registerHotKey(controller.settings.hotKey)
         controller.startMonitoring()
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+            PasteSimulator.consumePendingAccessibilityPromptIfNeeded()
+        }
+
+        NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                self?.refreshAccessibilityBanner()
+            }
+        }
+
+        let timer = Timer(timeInterval: 1.5, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                self?.refreshAccessibilityBanner()
+            }
+        }
+        timer.tolerance = 0.3
+        RunLoop.main.add(timer, forMode: .common)
+        accessibilityTimer = timer
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        accessibilityTimer?.invalidate()
+        accessibilityTimer = nil
         controller?.stopMonitoring()
         hotKeyManager?.unregister()
+    }
+
+    private func refreshAccessibilityBanner() {
+        let shouldShow = controller.settings.autoPaste && !PasteSimulator.isAccessibilityTrusted(prompt: false)
+        if controller.showAccessibilityBanner != shouldShow {
+            controller.showAccessibilityBanner = shouldShow
+        }
     }
 
     private func registerHotKey(_ combo: HotKeyCombo) {

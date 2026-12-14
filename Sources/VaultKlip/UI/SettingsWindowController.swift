@@ -105,7 +105,7 @@ private struct GeneralSettingsTab: View {
                             .foregroundStyle(.green)
                     } else {
                         Button("Grant Access…") {
-                            PasteSimulator.requestAccessibilityPermission()
+                            PasteSimulator.resetAndRequestAccessibilityPermission()
                         }
                     }
                 }
@@ -131,6 +131,9 @@ private struct GeneralSettingsTab: View {
             isAccessibilityTrusted = PasteSimulator.isAccessibilityTrusted(prompt: false)
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            isAccessibilityTrusted = PasteSimulator.isAccessibilityTrusted(prompt: false)
+        }
+        .onReceive(Timer.publish(every: 1.5, on: .main, in: .common).autoconnect()) { _ in
             isAccessibilityTrusted = PasteSimulator.isAccessibilityTrusted(prompt: false)
         }
     }
