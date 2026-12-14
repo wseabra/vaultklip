@@ -34,7 +34,7 @@ final class FloatingPanelController: NSObject, NSWindowDelegate {
         panel.standardWindowButton(.miniaturizeButton)?.isHidden = true
         panel.standardWindowButton(.zoomButton)?.isHidden = true
         panel.isFloatingPanel = true
-        panel.level = .statusBar
+        panel.level = .floating
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
         panel.isOpaque = false
         panel.backgroundColor = .clear
@@ -61,6 +61,13 @@ final class FloatingPanelController: NSObject, NSWindowDelegate {
             onOpenSettings: { [weak self] in
                 self?.hide(restorePreviousApp: false)
                 self?.onOpenSettings()
+            },
+            onRequestAccessibility: { [weak self] in
+                self?.hide(restorePreviousApp: false)
+                NSApp.deactivate()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                    PasteSimulator.requestAccessibilityPermission()
+                }
             }
         )
         panel.contentView = NSHostingView(rootView: rootView)

@@ -13,6 +13,13 @@ enum PasteSimulator {
         return AXIsProcessTrusted()
     }
 
+    static func requestAccessibilityPermission() {
+        _ = isAccessibilityTrusted(prompt: true)
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
     static func writeToPasteboard(
         item: ClipItem,
         plainTextOnly: Bool,

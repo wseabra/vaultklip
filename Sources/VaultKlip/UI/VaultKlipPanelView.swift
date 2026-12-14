@@ -27,6 +27,7 @@ struct VaultKlipPanelView: View {
     let onPasteCustomText: (String, Bool) -> Void
     let onDismiss: () -> Void
     let onOpenSettings: () -> Void
+    let onRequestAccessibility: () -> Void
 
     @FocusState private var isSearchFocused: Bool
     @State private var isSecretRevealed: Bool = false
@@ -159,7 +160,7 @@ struct VaultKlipPanelView: View {
                 .foregroundStyle(.secondary)
             Spacer()
             Button("Grant Access") {
-                _ = PasteSimulator.isAccessibilityTrusted(prompt: true)
+                onRequestAccessibility()
             }
             .buttonStyle(.bordered)
             .controlSize(.mini)
